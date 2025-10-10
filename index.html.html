@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Krustvārdu mīkla</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #cbd1cd;
+    margin: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 50px;
+  }
+  .puzzle-container {
+    display: flex;
+    gap: 50px;
+  }
+  table {
+    border-collapse: collapse;
+  }
+  td {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #423838;
+    text-align: center;
+    font-size: 16px;
+    position: relative;
+  }
+  input {
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    border: none;
+    font-size: 16px;
+    text-transform: uppercase;
+    background-color: #e6f2ff;
+  }
+  .black {
+    background: #96c0ab;
+  }
+  .num {
+    position: absolute;
+    top: 0;
+    left: 2px;
+    font-size: 13px;
+    color: rgb(41, 34, 34);
+  }
+  .clues {
+    text-align: left;
+  }
+  .clue-section {
+    width: 250px;
+  }
+  .clue-section h3 {
+    margin-bottom: 5px;
+    text-decoration: underline;
+  }
+  button {
+    margin-top: 15px;
+    padding: 8px 15px;
+    font-size: 16px;
+    cursor: pointer;
+    color: rgb(53, 41, 48);
+    background-color: rgb(130, 179, 149);
+    font-family: 'Arial black', sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<div class="puzzle-container">
+  <div>
+    <h2 style="text-align:center;">Krustvārdu mīkla</h2>
+    <table id="grid"></table>
+    <button onclick="checkAnswers()">Pārbaudīt atbildes</button>
+  </div>
+
+  <div class="clues">
+    <div class="clue-section">
+      <h3>Horizontāli</h3>
+      <ul id="acrossList"></ul>
+    </div>
+    <div class="clue-section">
+      <h3>Vertikāli</h3>
+      <ul id="downList"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+  =============================
+  EDIT QUESTIONS & ANSWERS HERE
+  =============================
+*/
+const clues = [
+  { num: 1, row: 0, col: 4, direction: 'down', word: 'KOMERSANTS', clue: '1. ' },
+  { num: 2, row: 8, col: 2, direction: 'across',   word: 'PATENTS',   clue: '2. Juridisks dokuments, kas apliecina izgudrotāja ekskluzīvās tiesības uz savu izgudrojumu.' },
+  { num: 3, row: 4, col: 3, direction: 'across', word: 'PRECE',  clue: '3. Reasoning in a program' },
+  { num: 4, row: 8, col: 7, direction: 'down',   word: 'TIRGUS',   clue: '4. Information processed by a computer' }
+];
+
+const gridSize = 20;
+const grid = document.getElementById('grid');
+let cells = [];
+
+// Build empty grid
+for (let r = 0; r < gridSize; r++) {
+  const row = document.createElement('tr');
+  cells[r] = [];
+  for (let c = 0; c < gridSize; c++) {
+    const cell = document.createElement('td');
+    cell.classList.add('black'); // default black
+    cells[r][c] = cell;
+    row.appendChild(cell);
+  }
+  grid.appendChild(row);
+}
+
+// Place words
+let allInputs = [];
+clues.forEach(({num, row, col, direction, word}) => {
+  const len = word.length;
+  for (let i = 0; i < len; i++) {
+    const r = direction === 'across' ? row : row + i;
+    const c = direction === 'across' ? col + i : col;
+    const cell = cells[r][c];
+    cell.classList.remove('black');
+    if (!cell.querySelector('input')) {
+      const input = document.createElement('input');
+      input.maxLength = 1;
+      input.dataset.row = r;
+      input.dataset.col = c;
+      cell.appendChild(input);
+      allInputs.push(input);
+    }
+  }
+  // Place clue number
+  const label = document.createElement('div');
+  label.classList.add('num');
+  label.textContent = num;
+  cells[row][col].appendChild(label);
+});
+
+// Auto-jump logic (forward & backward)
+for (let i = 0; i < allInputs.length; i++) {
+  const input = allInputs[i];
+  input.addEventListener('input', e => {
+    e.target.value = e.target.value.toUpperCase();
+    if (e.target.value && i < allInputs.length - 1) {
+      allInputs[i + 1].focus();
+    }
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !e.target.value && i > 0) {
+      allInputs[i - 1].focus();
+    }
+  });
+}
+
+// Separate Across & Down clues
+const acrossList = document.getElementById('acrossList');
+const downList = document.getElementById('downList');
+clues.forEach(({clue, direction}) => {
+  const li = document.createElement('li');
+  li.textContent = clue;
+  if (direction === 'across') acrossList.appendChild(li);
+  else downList.appendChild(li);
+});
+
+// Check answers
+function checkAnswers() {
+  for (const {row, col, direction, word} of clues) {
+    for (let i = 0; i < word.length; i++) {
+      const r = direction === 'across' ? row : row + i;
+      const c = direction === 'across' ? col + i : col;
+      const input = cells[r][c].querySelector('input');
+      if (!input || input.value.toUpperCase() !== word[i]) {
+        alert('Vēl viss nav pareizi...');
+        return;
+      }
+    }
+  }
+  alert('APSVEICU!!! TU ESI PABEIDZIS!');
+}
+</script>
+
+</body>
+</html>
